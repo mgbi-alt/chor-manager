@@ -1,4 +1,4 @@
-const CACHE = 'chormanager-v42';
+const CACHE = 'chormanager-v43';
 
 // ===== INSTALL =====
 self.addEventListener('install', e => {

@@ -10,12 +10,23 @@ on:
     - cron: '0 6 * * 1,4'   # Montag und Donnerstag, 06:00 UTC
   workflow_dispatch: {}      # manuell auslösbar über den "Run workflow"-Button
 
+permissions:
+  actions: write            # nur fuer die Selbst-Aktivierung unten
+
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
       - name: Ping Supabase REST API
         run: |
-          curl -sS -o /dev/null -w "HTTP %{http_code}\n" \
+          curl -fsS --retry 3 -o /dev/null -w "HTTP %{http_code}\n" \
             "https://nzgmznxwtvmjatbhbmcp.supabase.co/rest/v1/songs?select=id&limit=1" \
             -H "apikey: sb_publishable_rTWG_fw_Us_yA4ZayeR9sw_glQ-rrP-"
+
+      # GitHub deaktiviert Zeitplan-Workflows nach 60 Tagen ohne Commit.
+      # Das erneute Aktivieren setzt diese Frist bei jedem Lauf zurueck.
+      - name: Workflow aktiv halten
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable"
